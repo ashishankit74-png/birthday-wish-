@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Surprise!</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+.hidden-step { display: none; opacity: 0; }
+.balloon { transition: transform 0.1s; }
+.balloon:active { transform: scale(0.5); }
+</style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center font-sans overflow-hidden">
+
+<div id="step-0" class="text-center">
+<h1 class="text-4xl font-bold mb-6">A Cutiepie was born today...</h1>
+<button onclick="goToStep(1)" class="bg-pink-500 hover:bg-pink-600 px-8 py-3 rounded-full font-bold transition-all transform hover:scale-110 shadow-lg">
+Start the surprise 🎁
+</button>
+</div>
+
+<div id="step-1" class="hidden-step text-9xl font-black text-pink-500">
+3
+</div>
+
+<div id="step-2" class="hidden-step text-center">
+<div class="text-8xl mb-4">🎂</div>
+<h2 class="text-2xl font-bold mb-6">Make a wish!</h2>
+<button onclick="blowCandle()" class="bg-purple-500 hover:bg-purple-600 px-6 py-2 rounded-lg transition-colors">
+Blow out the candle 🕯️
+</button>
+</div>
+
+<div id="step-3" class="hidden-step flex flex-col items-center">
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div onclick="popBalloon(this)" class="balloon w-20 h-24 bg-pink-400 rounded-full cursor-pointer flex items-center justify-center text-2xl shadow-xl">🎈</div>
+<div onclick="popBalloon(this)" class="balloon w-20 h-24 bg-pink-400 rounded-full cursor-pointer flex items-center justify-center text-2xl shadow-xl">🎈</div>
+<div onclick="popBalloon(this)" class="balloon w-20 h-24 bg-pink-400 rounded-full cursor-pointer flex items-center justify-center text-2xl shadow-xl">🎈</div>
+<div onclick="popBalloon(this, true)" class="balloon w-20 h-24 bg-pink-400 rounded-full cursor-pointer flex items-center justify-center text-2xl shadow-xl">🎈</div>
+</div>
+<p class="text-center">Pop the balloons to find the message!</p>
+</div>
+
+<div id="step-4" class="hidden-step max-w-md bg-white text-slate-800 p-8 rounded-2xl shadow-2xl text-center">
+<h2 class="text-3xl font-bold text-pink-500 mb-4">Happy Birthday!</h2>
+<p class="italic text-lg text-slate-600">
+"You deserve all the happiness in the world. Thank you for being you!"
+</p>
+<button onclick="resetSurprise()" class="mt-6 text-sm text-slate-400 underline hover:text-pink-500">
+Replay
+</button>
+</div>
+
+<script>
+let currentStep = 0;
+
+function goToStep(stepNumber) {
+// Fade out current step
+gsap.to(`#step-${currentStep}`, { opacity: 0, duration: 0.3, onComplete: () => {
+document.getElementById(`step-${currentStep}`).style.display = 'none';
+
+// Set up new step
+currentStep = stepNumber;
+const nextStep = document.getElementById(`step-${currentStep}`);
+nextStep.style.display = (currentStep === 3) ? 'flex' : 'block';
+
+// Fade in new step
+gsap.to(`#step-${currentStep}`, { opacity: 1, duration: 0.5 });
+
+// Logic for specific steps
+if (currentStep === 1) startCountdown();
+}});
+}
+
+function startCountdown() {
+let count = 3;
+const timerEl = document.getElementById('step-1');
+const interval = setInterval(() => {
+count--;
+if (count > 0) {
+timerEl.innerText = count;
+gsap.fromTo(timerEl, { scale: 0.5 }, { scale: 1, duration: 0.2 });
+} else {
+clearInterval(interval);
+goToStep(2);
+}
+}, 1000);
+}
+
+function blowCandle() {
+confetti({
+particleCount: 150,
+spread: 70,
+origin: { y: 0.6 },
+colors: ['#ff
